@@ -1,0 +1,13 @@
+# Crossplane Installation
+#
+# Apply Crossplane using Helm:
+# helm repo add crossplane-stable https://charts.crossplane.io/stable
+# helm install crossplane crossplane-stable/crossplane --namespace crossplane-system --create-namespace
+#
+# Alternatively, apply this namespace manifest first, then run the helm install command above:
+# kubectl apply -f install.yaml
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: crossplane-system

@@ -1,0 +1,45 @@
+apiVersion: apiextensions.crossplane.io/v1
+kind: CompositeResourceDefinition
+metadata:
+  name: xappenvironments.platform.example.com
+spec:
+  group: platform.example.com
+  names:
+    kind: XAppEnvironment
+    plural: xappenvironments
+  claimNames:
+    kind: AppEnvironmentClaim
+    plural: appenvironmentclaims
+  connectionSecretKeys:
+    - dynamoTableName
+  versions:
+    - name: v1alpha1
+      served: true
+      referenceable: true
+      schema:
+        openAPIV3Schema:
+          type: object
+          properties:
+            spec:
+              type: object
+              properties:
+                appName:
+                  type: string
+                  description: Application name
+                env:
+                  type: string
+                  enum:
+                    - dev
+                    - stage
+                  description: Environment (dev or stage)
+                tableKeyAttribute:
+                  type: string
+                  default: pk
+                  description: DynamoDB table hash key attribute
+                region:
+                  type: string
+                  default: eu-central-1
+                  description: AWS region
+              required:
+                - appName
+                - env

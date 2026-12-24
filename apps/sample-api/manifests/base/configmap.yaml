@@ -1,0 +1,10 @@
+# This ConfigMap is managed by Crossplane's AppEnvironment composition.
+# It will be overwritten when the claim is reconciled.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: sample-api-config
+  namespace: sample-api-dev
+data:
+  DYNAMO_TABLE_NAME: sample-api-dev
+  AWS_REGION: eu-central-1

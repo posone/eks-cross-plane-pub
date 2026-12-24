@@ -1,0 +1,9 @@
+apiVersion: platform.example.com/v1alpha1
+kind: AppEnvironmentClaim
+metadata:
+  name: sample-api
+  namespace: sample-api-stage
+spec:
+  appName: sample-api
+  env: stage
+  tableKeyAttribute: pk

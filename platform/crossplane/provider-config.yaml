@@ -1,0 +1,16 @@
+# AWS ProviderConfig for Crossplane
+#
+# Configures the default AWS provider to use IRSA (IAM Roles for Service Accounts)
+# for authentication. This works in conjunction with the DeploymentRuntimeConfig that
+# injects the appropriate service account annotation.
+#
+# Apply after providers are healthy:
+# kubectl apply -f provider-config.yaml
+---
+apiVersion: aws.upbound.io/v1beta1
+kind: ProviderConfig
+metadata:
+  name: default
+spec:
+  credentials:
+    source: IRSA

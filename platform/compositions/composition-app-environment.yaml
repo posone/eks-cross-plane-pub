@@ -1,0 +1,95 @@
+apiVersion: apiextensions.crossplane.io/v1
+kind: Composition
+metadata:
+  name: xappenvironment.platform.example.com
+spec:
+  compositeTypeRef:
+    apiVersion: platform.example.com/v1alpha1
+    kind: XAppEnvironment
+  mode: Resources
+  resources:
+    - name: dynamo-table-claim
+      base:
+        apiVersion: platform.example.com/v1alpha1
+        kind: DynamoTableClaim
+        spec:
+          hashKeyAttribute: pk
+      patches:
+        - type: CombineFromComposite
+          combine:
+            variables:
+              - fromFieldPath: spec.appName
+              - fromFieldPath: spec.env
+            strategy: string
+            string:
+              fmt: "%s-%s"
+          toFieldPath: spec.tableName
+        - type: FromCompositeFieldPath
+          fromFieldPath: spec.env
+          toFieldPath: spec.env
+        - type: FromCompositeFieldPath
+          fromFieldPath: spec.tableKeyAttribute
+          toFieldPath: spec.hashKeyAttribute
+        - type: FromCompositeFieldPath
+          fromFieldPath: spec.region
+          toFieldPath: spec.region
+      connectionDetails:
+        - name: dynamoTableName
+          fromFieldPath: spec.tableName
+          type: FromFieldPath
+
+    - name: namespace
+      base:
+        apiVersion: kubernetes.crossplane.io/v1alpha2
+        kind: Object
+        spec:
+          forProvider:
+            manifest:
+              apiVersion: v1
+              kind: Namespace
+              metadata:
+                name: ""
+      patches:
+        - type: CombineFromComposite
+          combine:
+            variables:
+              - fromFieldPath: spec.appName
+              - fromFieldPath: spec.env
+            strategy: string
+            string:
+              fmt: "%s-%s"
+          toFieldPath: spec.forProvider.manifest.metadata.name
+
+    - name: configmap
+      base:
+        apiVersion: kubernetes.crossplane.io/v1alpha2
+        kind: Object
+        spec:
+          forProvider:
+            manifest:
+              apiVersion: v1
+              kind: ConfigMap
+              metadata:
+                name: sample-api-config
+                namespace: ""
+              data:
+                DYNAMO_TABLE_NAME: ""
+      patches:
+        - type: CombineFromComposite
+          combine:
+            variables:
+              - fromFieldPath: spec.appName
+              - fromFieldPath: spec.env
+            strategy: string
+            string:
+              fmt: "%s-%s"
+          toFieldPath: spec.forProvider.manifest.metadata.namespace
+        - type: CombineFromComposite
+          combine:
+            variables:
+              - fromFieldPath: spec.appName
+              - fromFieldPath: spec.env
+            strategy: string
+            string:
+              fmt: "%s-%s"
+          toFieldPath: spec.forProvider.manifest.data.DYNAMO_TABLE_NAME

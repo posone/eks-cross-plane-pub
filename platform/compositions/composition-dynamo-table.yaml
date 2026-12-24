@@ -1,0 +1,55 @@
+apiVersion: apiextensions.crossplane.io/v1
+kind: Composition
+metadata:
+  name: xdynamotable.platform.example.com
+spec:
+  compositeTypeRef:
+    apiVersion: platform.example.com/v1alpha1
+    kind: XDynamoTable
+  mode: Resources
+  resources:
+    - name: dynamodb-table
+      base:
+        apiVersion: dynamodb.aws.upbound.io/v1beta2
+        kind: Table
+        spec:
+          forProvider:
+            billingMode: PAY_PER_REQUEST
+            hashKey: pk
+            attribute:
+              - name: pk
+                type: S
+            tags:
+              Project: eks-crossplane
+              ManagedBy: crossplane
+      patches:
+        - type: FromCompositeFieldPath
+          fromFieldPath: spec.tableName
+          toFieldPath: spec.forProvider.name
+        - type: FromCompositeFieldPath
+          fromFieldPath: spec.hashKeyAttribute
+          toFieldPath: spec.forProvider.hashKey
+        - type: FromCompositeFieldPath
+          fromFieldPath: spec.hashKeyAttribute
+          toFieldPath: spec.forProvider.attribute[0].name
+        - type: FromCompositeFieldPath
+          fromFieldPath: spec.region
+          toFieldPath: spec.forProvider.region
+        - type: FromCompositeFieldPath
+          fromFieldPath: spec.env
+          toFieldPath: spec.forProvider.tags.Environment
+        - type: FromCompositeFieldPath
+          fromFieldPath: spec.env
+          toFieldPath: spec.deletionPolicy
+          transforms:
+            - type: map
+              map:
+                dev: Delete
+                stage: Orphan
+      connectionDetails:
+        - name: tableName
+          fromFieldPath: spec.forProvider.name
+          type: FromFieldPath
+        - name: tableArn
+          fromFieldPath: status.atProvider.arn
+          type: FromFieldPath

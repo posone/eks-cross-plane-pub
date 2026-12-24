@@ -1,0 +1,21 @@
+# DeploymentRuntimeConfig for AWS Providers
+#
+# This configures the AWS provider pods with the correct IRSA (IAM Roles for Service Accounts)
+# annotation so they can authenticate to AWS without static credentials.
+#
+# IAM role ARN is based on the Terraform default cluster name (eks-crossplane-dev).
+# Replace the placeholder below with the actual value from Terraform output
+# `crossplane_role_arn` before applying this manifest.
+#
+# Apply before installing providers:
+# kubectl apply -f controller-config.yaml
+---
+apiVersion: pkg.crossplane.io/v1beta1
+kind: DeploymentRuntimeConfig
+metadata:
+  name: aws-config
+spec:
+  serviceAccountTemplate:
+    metadata:
+      annotations:
+        eks.amazonaws.com/role-arn: arn:aws:iam::123456789012:role/crossplane-provider-aws-eks-crossplane-dev
