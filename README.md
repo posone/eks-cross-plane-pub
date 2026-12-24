@@ -189,6 +189,9 @@ aws ecr describe-repositories --repository-names sample-api --region eu-central-
 ## Cost guardrails
 
 - EKS control plane: ~`$0.10/hr` (~`$72/month` if left running)
+- Worker nodes: 2 × `t3.medium` (default `desired_size = 2`), ~`$0.10/hr` together in `eu-central-1`
+- EBS volumes and public IPv4 addresses: ~`$0.01/hr`
+- **Total: ~`$0.20/hr`**: about `$1.50–2` for an 8-hour session and about `$145–150/month` if left running (prices are approximate and region-dependent)
 - DynamoDB on-demand: near-zero when idle
 - No NAT Gateway (public subnets only)
 - Prefer short-lived sessions: create, test, destroy in the same day when possible
