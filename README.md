@@ -156,10 +156,14 @@ kubectl get pods -n sample-api-dev
 
 To avoid orphan AWS resources, delete Crossplane claims before destroying EKS.
 
-### 1. Remove GitOps root app (stops auto-recreate)
+### 1. Remove GitOps apps (stops auto-recreate)
+
+The root app only recreates the child Applications. `app-sample-api-dev` has `selfHeal` enabled
+and would recreate the claim after you delete it, so remove both:
 
 ```bash
 kubectl delete -f clusters/dev/apps/root-app.yaml --ignore-not-found
+kubectl delete -f clusters/dev/apps/app-sample-api-dev.yaml --ignore-not-found
 ```
 
 ### 2. Delete app claims and wait for Crossplane cleanup
